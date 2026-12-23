@@ -7,10 +7,19 @@ router.get('/reviews', async (req, res) => {
   try {
     const { productCollection } = await connectDB();
 
-    // Step 1: Find products with at least one review
+    // Optional ?limit= (1-20, default 10) controls how many
+    // product reviews are returned.
+    const limit = Math.min(
+      Math.max(parseInt(req.query.limit, 10) || 10, 1),
+      20
+    );
+
+    // Step 1: Find products with at least one review.
+    // 'reviews.0' also matches only when reviews is a non-empty
+    // array, so products without a reviews field cannot error.
     const products = await productCollection
       .find(
-        { $expr: { $gt: [{ $size: '$reviews' }, 0] } },
+        { 'reviews.0': { $exists: true } },
         { projection: { _id: 1, name: 1, reviews: 1 } }
       )
       .toArray();
@@ -18,8 +27,8 @@ router.get('/reviews', async (req, res) => {
     // Step 2: Shuffle the products
     const shuffledProducts = products.sort(() => 0.5 - Math.random());
 
-    // Step 3: Pick 5 products and return one random review from each
-    const result = shuffledProducts.slice(0, 10).map(product => {
+    // Step 3: Pick up to `limit` products and return one random review from each
+    const result = shuffledProducts.slice(0, limit).map(product => {
       const randomReview = product.reviews[Math.floor(Math.random() * product.reviews.length)];
       return {
         _id: product._id,
