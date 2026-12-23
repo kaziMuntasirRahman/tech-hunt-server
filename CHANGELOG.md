@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.2.0 — 2026-12-23
+
+### Fixed
+
+- `GET /products/:id` now returns `400` for an invalid product id and `404`
+  when no product matches, instead of a `500` error or an empty `200`.
+
+### Added
+
+- `GET /reviews` now supports `?limit=` (1–20, default 10) to control how
+  many product reviews are returned. The query also only matches products
+  whose `reviews` field is a non-empty array, so products without reviews
+  cannot cause an error.
+
 ## v1.1.0 — 2026-11-29
 
 ### Added
